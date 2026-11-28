@@ -1,4 +1,9 @@
 ﻿namespace LoginApi.Application.DTOs
 {
-    public record RegisterRequest(string FullName, string Email, string Password);
+    public class RegisterRequest
+    {
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
 }

@@ -10,11 +10,13 @@ namespace LoginApi.Application.Services
     {
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher _passwordHasher;
+        private readonly IJwtTokenGenerator _jwtTokenGenerator;
 
-        public AuthService(IUserRepository userRepository, IPasswordHasher passwordHasher)
+        public AuthService(IUserRepository userRepository, IPasswordHasher passwordHasher, IJwtTokenGenerator jwtTokenGenerator)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
+            _jwtTokenGenerator = jwtTokenGenerator;
         }
 
         public async Task<Result<RegisterResponse>> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
@@ -53,7 +55,44 @@ namespace LoginApi.Application.Services
 
             await _userRepository.AddAsync(user, cancellationToken);
 
-            return Result<RegisterResponse>.Success(new RegisterResponse(user.Id, user.FullName, user.Email));
+            return Result<RegisterResponse>.Success(new RegisterResponse
+            {
+                Id = user.Id,
+                FullName = user.FullName,
+                Email = user.Email
+            });
+        }
+
+        public async Task<Result<LoginResponse>> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
+        {
+            var email = (request.Email ?? string.Empty).Trim().ToLowerInvariant();
+            var password = request.Password ?? string.Empty;
+
+            if (email.Length == 0 || password.Length == 0)
+            {
+                return Result<LoginResponse>.Failure("Email and password are required.", ErrorType.Validation);
+            }
+
+            var user = await _userRepository.GetByEmailAsync(email, cancellationToken);
+
+            if (password.Length < 5)
+            {
+                return Result<LoginResponse>.Failure("Password must be at least 5 characters long.", ErrorType.Validation);
+            }
+
+            if (user is null || !_passwordHasher.verify(password, user.PasswordHash))
+            {
+                return Result<LoginResponse>.Failure("Invalid email or password.", ErrorType.Unauthorized);
+            }
+
+            var token = _jwtTokenGenerator.GenerateToken(user);
+
+            return Result<LoginResponse>.Success(new LoginResponse
+            {
+                Token = token,
+                FullName = user.FullName,
+                Email = user.Email
+            });
         }
     }
 }

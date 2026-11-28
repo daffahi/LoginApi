@@ -4,7 +4,8 @@
     {
         None,
         Validation,
-        Conflict
+        Conflict,
+        Unauthorized
     }
 
     public class Result<T>

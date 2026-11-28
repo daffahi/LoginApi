@@ -1,5 +1,10 @@
 ﻿namespace LoginApi.Application.DTOs
 {
-    public record RegisterResponse(Guid Id, string FullName, string Email);
+    public record RegisterResponse
+    {
+        public Guid Id { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+    }
 
 }
