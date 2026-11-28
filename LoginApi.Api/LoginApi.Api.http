@@ -1,6 +1,11 @@
 @LoginApi.Api_HostAddress = http://localhost:5020
 
-GET {{LoginApi.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
 ###
+POST {{LoginApi.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Daffa",
+  "email": "daffa@example.com",
+  "password": "Password123"
+}

@@ -19,4 +19,8 @@
     <ProjectReference Include="..\LoginApi.Infrastructure\LoginApi.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+  </ItemGroup>
+
 </Project>
