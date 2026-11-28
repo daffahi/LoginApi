@@ -32,7 +32,7 @@ namespace LoginApi.Infrastructure.Persistence.Configurations
                 .HasMaxLength(100);
 
             builder.Property(u => u.UpdatedBy)
-                .IsRequired()
+                .IsRequired(false)
                 .HasMaxLength(100);
         }
     }
