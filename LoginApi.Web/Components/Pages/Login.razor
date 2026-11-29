@@ -10,69 +10,85 @@
 
 @if (!string.IsNullOrEmpty(_errorMessage))
 {
-	<div class="mb-4 rounded-lg bg-red-100 px-4 py-3 text-sm text-red-700">@_errorMessage</div>
+    <div class="mb-4 rounded-lg bg-red-100 px-4 py-3 text-sm text-red-700">@_errorMessage</div>
 }
 
 @if (!string.IsNullOrEmpty(_successMessage))
 {
-	<div class="mb-4 rounded-lg bg-green-100 px-4 py-3 text-sm text-green-700">@_successMessage</div>
+    <div class="mb-4 rounded-lg bg-green-100 px-4 py-3 text-sm text-green-700">@_successMessage</div>
 }
 
 <EditForm Model="_model" OnValidSubmit="HandleLoginAsync">
-	<dataAnnotationsValidator />
+    <DataAnnotationsValidator />
 
-	<div class="mb-4">
-		<label class="block text-sm font-medium text-navy-800 mb-2">Email</label>
-		<InputText @bind-value="_model.Email"
-					class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-800"
-					placeholder="name@email.com" />
-		<ValidationMessage For="() => _model.Email" class="text-sm text-red-600" />
-	</div>
+    <div class="mb-4">
+        <label class="block text-sm font-medium text-navy-800 mb-2">Email</label>
+        <InputText @bind-Value="_model.Email"
+                   class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-800"
+                   placeholder="name@email.com" />
+        <ValidationMessage For="() => _model.Email" class="text-sm text-red-600" />
+    </div>
 
-	<div class="mb-6">
-		<label class="block text-sm font-medium text-navy-800 mb-2">Password</label>
-		<InputText @bind-value="_model.Password"
-					type="password"
-					class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-800"
-					placeholder="••••••••" />
-		<ValidationMessage For="() => _model.Password" class="text-sm text-red-600" />
-	</div>
+    <div class="mb-6">
+        <label class="block text-sm font-medium text-navy-800 mb-2">Password</label>
 
-	<button type="submit" disable="@_isLoading"
-			class="w-full rounded-lg bg-orange-500 px-4 py-2 font-bold text-navy-800 hover:bg-orange-800 disabled:opacity-50">
-		@(_isLoading ? "Logging in..." : "Login")
-	</button>
+        <div class="relative">
+            <InputText @bind-Value="_model.Password"
+                       type="@(showPassword ? "text" : "password")"
+                       class="w-full rounded-lg border border-gray-300 px-3 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-navy-800"
+                       placeholder="••••••••" />
+
+            <button type="button"
+                    class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-navy-800"
+                    @onclick="TogglePassword">
+                <i class="fa-solid @(showPassword ? "fa-eye-slash" : "fa-eye")"></i>
+            </button>
+        </div>
+
+        <ValidationMessage For="() => _model.Password" class="text-sm text-red-600" />
+    </div>
+
+    <button type="submit" disabled="@_isLoading"
+            class="w-full rounded-lg bg-orange-500 px-4 py-2 font-bold text-navy-800 hover:bg-orange-800 disabled:opacity-50">
+        @(_isLoading ? "Logging in..." : "Login")
+    </button>
 </EditForm>
 
 <p class="mt-6 text-center text-sm text-gray-600">
-	Don't have an account?
-	<a href="register" class="text-blue-600 hover:underline">Register here</a>
+    Don't have an account?
+    <a href="register" class="text-blue-600 hover:underline">Register here</a>
 </p>
 
 @code {
-	private LoginRequest _model = new();
-	private string? _errorMessage;
-	private string? _successMessage;
-	private bool _isLoading;
+    private LoginRequest _model = new();
+    private string? _errorMessage;
+    private string? _successMessage;
+    private bool _isLoading;
+    private bool showPassword = false;
 
-	private async Task HandleLoginAsync()
-	{
-		_errorMessage = null;
-		_successMessage = null;
-		_isLoading = true;
+    private async Task HandleLoginAsync()
+    {
+        _errorMessage = null;
+        _successMessage = null;
+        _isLoading = true;
 
-		var result = await AuthApi.LoginAsync(_model);
+        var result = await AuthApi.LoginAsync(_model);
 
-		if (result.IsSuccess)
-		{
-			await SessionStorage.SetAsync("authToken", result.Data!.Token);
-			_successMessage = $"Login successful. Welcome, {result.Data.FullName}!";
-		}
-		else
-		{
-			_errorMessage = result.Error;
-		}
+        if (result.IsSuccess)
+        {
+            await SessionStorage.SetAsync("authToken", result.Data!.Token);
+            _successMessage = $"Login successful. Welcome, {result.Data.FullName}!";
+        }
+        else
+        {
+            _errorMessage = result.Error;
+        }
 
-		_isLoading = false;
-	}
+        _isLoading = false;
+    }
+
+    private void TogglePassword()
+    {
+        showPassword = !showPassword;
+    }
 }
