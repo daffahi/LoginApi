@@ -35,9 +35,9 @@ namespace LoginApi.Application.Services
                 return Result<RegisterResponse>.Failure("Invalid email address.", ErrorType.Validation);
             }
 
-            if (password.Length < 5)
+            if (password.Length < 6)
             {
-                return Result<RegisterResponse>.Failure("Password must be at least 5 characters long.", ErrorType.Validation);
+                return Result<RegisterResponse>.Failure("Password must be at least 6 characters long.", ErrorType.Validation);
             }
 
             if (await _userRepository.EmailExistsAsync(email, cancellationToken))
@@ -75,9 +75,9 @@ namespace LoginApi.Application.Services
 
             var user = await _userRepository.GetByEmailAsync(email, cancellationToken);
 
-            if (password.Length < 5)
+            if (password.Length < 6)
             {
-                return Result<LoginResponse>.Failure("Password must be at least 5 characters long.", ErrorType.Validation);
+                return Result<LoginResponse>.Failure("Password must be at least 6 characters long.", ErrorType.Validation);
             }
 
             if (user is null || !_passwordHasher.verify(password, user.PasswordHash))

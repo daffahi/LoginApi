@@ -1,0 +1,78 @@
+﻿@page "/login"
+@layout AuthLayout
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@inject AuthApiClient AuthApi
+@inject ProtectedSessionStorage SessionStorage
+
+<PageTitle>Login</PageTitle>
+
+<h1 class="text-2xl font-bold text-gray-800 text-center mb-6">Login</h1>
+
+@if (!string.IsNullOrEmpty(_errorMessage))
+{
+	<div class="mb-4 rounded-lg bg-red-100 px-4 py-3 text-sm text-red-700">@_errorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(_successMessage))
+{
+	<div class="mb-4 rounded-lg bg-green-100 px-4 py-3 text-sm text-green-700">@_successMessage</div>
+}
+
+<EditForm Model="_model" OnValidSubmit="HandleLoginAsync">
+	<dataAnnotationsValidator />
+
+	<div class="mb-4">
+		<label class="block text-sm font-medium text-gray-700" mb-1>Email</label>
+		<InputText @bind-value="_model.Email"
+					class="w-full rounded-lg border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+					placeholder="name@email.com" />
+		<ValidationMessage For="() => _model.Email" class="text-sm text-red-600" />
+	</div>
+
+	<div class="mb-6">
+		<label class="block text-sm font-medium text-gray-700" mb-1>Password</label>
+		<InputText @bind-value="_model.Password"
+					type="password"
+					class="w-full rounded-lg border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+					placeholder="••••••••" />
+		<ValidationMessage For="() => _model.Password" class="text-sm text-red-600" />
+	</div>
+
+	<button type="submit" disable="@_isLoading"
+			class="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+		@(_isLoading ? "Logging in..." : "Login"))
+	</button>
+</EditForm>
+
+<p class="mt-6 text-center text-sm text-gray-600">
+	Don't have an account?
+	<a href="register" class="text-blue-600 hover:underline">Register here</a>
+</p>
+
+@code {
+	private LoginRequest _model = new();
+	private string? _errorMessage;
+	private string? _successMessage;
+	private bool _isLoading;
+
+	private async Task HandleLoginAsync()
+	{
+		_errorMessage = null;
+		_successMessage = null;
+		_isLoading = true;
+
+		var result = await AuthApi.LoginAsync(_model);
+
+		if (result.IsSuccess)
+		{
+			await SessionStorage.SetAsync("authToken", result.Data!.Token);
+			_successMessage = $"Login successful. Welcome, {result.Data.FullName}!";
+		}
+		else
+		{
+			_errorMessage = result.Error;
+		}
+
+		_isLoading = false;
+	}
+}
