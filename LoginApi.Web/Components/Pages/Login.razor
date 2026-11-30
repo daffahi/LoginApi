@@ -57,6 +57,7 @@
 
 @code {
     private LoginRequest _model = new();
+    private int loginFailed = 0;
     private string? _errorMessage;
     private bool _isLoading;
     private bool showPassword = false;
@@ -76,7 +77,13 @@
         }
         else
         {
+            loginFailed++;
             _errorMessage = result.Error;
+
+            if (loginFailed > 3)
+			{
+				Nav.NavigateTo("/lockscreen");
+			}
         }
 
         _isLoading = false;
