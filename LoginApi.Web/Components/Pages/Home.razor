@@ -1,7 +1,47 @@
-﻿@page "/"
+﻿@page "/home"
+@layout AuthLayout
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@inject NavigationManager Nav
+@inject ProtectedSessionStorage SessionStorage
 
 <PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="text-center">
+    <i class="fa-solid fa-circle-check text-5xl text-green-500 mb-4"></i>
+    <h1 class="text-2xl font-bold text-navy-800 mb-2">
+        Welcome, @(string.IsNullOrEmpty(_fullName) ? "User" : _fullName)
+    </h1>
+    <p class="text-sm text-gray-600 mb-6">You have successfully logged in</p>
+    <button type="button" @onclick="LogoutAsync"
+            class="w-full rounded-lg bg-orange-500 px-4 py-2 font-bold text-navy-800 hover:bg-orange-800">
+        Logout
+    </button>
+</div>
 
-Welcome to your new app.
+@code {
+    private string? _fullName;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var token = await SessionStorage.GetAsync<string>("authToken");
+
+        if (!token.Success || string.IsNullOrEmpty(token.Value))
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+
+        var name = await SessionStorage.GetAsync<string>("fullName");
+        _fullName = name.Value;
+        StateHasChanged();
+    }
+
+    private async Task LogoutAsync()
+    {
+        await SessionStorage.DeleteAsync("authToken");
+        await SessionStorage.DeleteAsync("fullName");
+        Nav.NavigateTo("/login");
+    }
+}
